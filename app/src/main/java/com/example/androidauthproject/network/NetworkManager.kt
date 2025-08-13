@@ -1,0 +1,57 @@
+package com.example.androidauthproject.network
+
+import android.content.Context
+import com.android.volley.Request
+import com.android.volley.RequestQueue
+import com.android.volley.toolbox.JsonObjectRequest
+import com.android.volley.toolbox.Volley
+import org.json.JSONObject
+
+object NetworkManager {
+    private lateinit var requestQueue: RequestQueue
+    private const val BASE_URL = "http://10.0.2.2/app_api"
+
+
+    fun init(context: Context) {
+        requestQueue = Volley.newRequestQueue(context)
+    }
+
+    fun signUp(username: String, email: String, password: String, callback: (Boolean, String) -> Unit) {
+        val url = "$BASE_URL/signup.php"
+        val params = JSONObject().apply {
+            put("username", username)
+            put("email", email)
+            put("password", password)
+        }
+        val request = JsonObjectRequest(Request.Method.POST, url, params,
+            { response ->
+                val success = response.optBoolean("success", false)
+                val message = response.optString("message", "")
+                callback(success, message)
+            },
+            { error ->
+                callback(false, error.localizedMessage ?: "Unknown error")
+            }
+        )
+        requestQueue.add(request)
+    }
+
+    fun login(username: String, password: String, callback: (Boolean, String) -> Unit) {
+        val url = "$BASE_URL/login.php"
+        val params = JSONObject().apply {
+            put("username", username)
+            put("password", password)
+        }
+        val request = JsonObjectRequest(Request.Method.POST, url, params,
+            { response ->
+                val success = response.optBoolean("success", false)
+                val message = response.optString("message", "")
+                callback(success, message)
+            },
+            { error ->
+                callback(false, error.localizedMessage ?: "Unknown error")
+            }
+        )
+        requestQueue.add(request)
+    }
+}
